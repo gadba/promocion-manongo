@@ -1,0 +1,1660 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AuraFlow - Presentador de Imágenes</title>
+  <!-- SEO tags -->
+  <meta name="description" content="Una aplicación web premium para seleccionar imágenes, configurar su duración y mostrarlas en bucle y pantalla completa con transiciones suaves.">
+  <!-- Google Fonts: Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- FontAwesome for icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <style>
+    /* ==========================================================================
+       AuraFlow - Estilos Premium (Incrustados)
+       ========================================================================== */
+
+    :root {
+      --font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      
+      /* Color Palette (Deep Dark Theme) */
+      --bg-primary: #0a0814;
+      --bg-secondary: #120e25;
+      --bg-tertiary: #191433;
+      --glass-bg: rgba(25, 20, 51, 0.45);
+      --glass-border: rgba(255, 255, 255, 0.08);
+      --glass-highlight: rgba(255, 255, 255, 0.03);
+      
+      --accent-cyan: hsl(185, 95%, 48%);
+      --accent-cyan-glow: rgba(0, 242, 254, 0.3);
+      --accent-violet: hsl(275, 90%, 60%);
+      --accent-violet-glow: rgba(157, 78, 221, 0.3);
+      --accent-gradient: linear-gradient(135deg, var(--accent-cyan), var(--accent-violet));
+      --accent-gradient-hover: linear-gradient(135deg, hsl(185, 100%, 55%), hsl(275, 100%, 65%));
+      
+      --text-main: #f3f0ff;
+      --text-muted: #9f9bbd;
+      --text-dark: #120e25;
+      
+      --danger-color: #ff3b69;
+      --danger-glow: rgba(255, 59, 105, 0.3);
+      
+      --border-radius-lg: 16px;
+      --border-radius-md: 10px;
+      --border-radius-sm: 6px;
+      
+      --shadow-premium: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+      --transition-smooth: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+      --transition-fast: all 0.15s ease;
+    }
+
+    /* Reset & Base Styles */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-family);
+      background-color: var(--bg-primary);
+      background-image: 
+        radial-gradient(at 10% 10%, rgba(157, 78, 221, 0.15) 0px, transparent 50%),
+        radial-gradient(at 90% 90%, rgba(0, 242, 254, 0.1) 0px, transparent 50%);
+      background-attachment: fixed;
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    /* Scrollbar Customization */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-primary);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--bg-tertiary);
+      border-radius: var(--border-radius-sm);
+      border: 2px solid var(--bg-primary);
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--accent-violet);
+    }
+
+    /* Dashboard Layout */
+    .dashboard-layout {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+      min-height: 100vh;
+    }
+
+    /* App Header */
+    .app-header {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      border-bottom: 1px solid var(--glass-border);
+      padding-bottom: 1.2rem;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .logo-icon {
+      background: var(--accent-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-size: 2.2rem;
+      filter: drop-shadow(0 0 10px var(--accent-cyan-glow));
+    }
+
+    .logo h1 {
+      font-size: 2.4rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      background: linear-gradient(to right, #ffffff, var(--text-main));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      font-size: 1rem;
+      font-weight: 300;
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+      letter-spacing: 0.5px;
+    }
+
+    /* Dashboard Grid */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 430px 1fr;
+      gap: 2rem;
+      align-items: start;
+    }
+
+    @media (max-width: 1024px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Glass Cards */
+    .card {
+      border-radius: var(--border-radius-lg);
+      padding: 1.8rem;
+      margin-bottom: 1.5rem;
+      box-shadow: var(--shadow-premium);
+    }
+
+    .card.glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      background-image: radial-gradient(at top left, var(--glass-highlight) 0%, transparent 100%);
+    }
+
+    .card h2 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 0.4rem;
+      color: #fff;
+    }
+
+    .card h2 i {
+      color: var(--accent-cyan);
+    }
+
+    .section-desc {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+    }
+
+    /* Import actions & dropzone */
+    .import-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .dropzone {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 2px dashed rgba(255, 255, 255, 0.15);
+      border-radius: var(--border-radius-md);
+      padding: 2.2rem 1rem;
+      cursor: pointer;
+      transition: var(--transition-smooth);
+      background: rgba(255, 255, 255, 0.01);
+    }
+
+    .dropzone:hover {
+      border-color: var(--accent-cyan);
+      background: rgba(0, 242, 254, 0.03);
+      box-shadow: inset 0 0 15px rgba(0, 242, 254, 0.05);
+    }
+
+    .dropzone i {
+      font-size: 2.2rem;
+      margin-bottom: 0.8rem;
+      background: var(--accent-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      transition: transform 0.3s ease;
+    }
+
+    .dropzone:hover i {
+      transform: translateY(-3px);
+    }
+
+    .dropzone span {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-main);
+    }
+
+    .dropzone input[type="file"] {
+      display: none;
+    }
+
+    .url-input-container {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .url-input-container input {
+      flex: 1;
+    }
+
+    /* Forms & Inputs */
+    input[type="url"],
+    input[type="number"] {
+      background: var(--bg-secondary);
+      border: 1px solid var(--glass-border);
+      color: var(--text-main);
+      padding: 0.75rem 1rem;
+      border-radius: var(--border-radius-md);
+      font-family: var(--font-family);
+      font-size: 0.9rem;
+      outline: none;
+      transition: var(--transition-fast);
+    }
+
+    input[type="url"]:focus,
+    input[type="number"]:focus {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 8px var(--accent-cyan-glow);
+    }
+
+    /* Preset Gallery Grid */
+    .presets-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.8rem;
+    }
+
+    .preset-item {
+      position: relative;
+      border-radius: var(--border-radius-md);
+      overflow: hidden;
+      height: 90px;
+      cursor: pointer;
+      border: 1px solid var(--glass-border);
+      transition: var(--transition-smooth);
+    }
+
+    .preset-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: var(--transition-smooth);
+    }
+
+    .preset-item:hover img {
+      transform: scale(1.1);
+    }
+
+    .preset-item:hover {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 10px var(--accent-cyan-glow);
+    }
+
+    .preset-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(to top, rgba(10, 8, 20, 0.9) 20%, transparent 80%);
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding: 0.6rem;
+      box-sizing: border-box;
+    }
+
+    .preset-overlay span {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--text-main);
+      text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      border-radius: var(--border-radius-md);
+      font-family: var(--font-family);
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 0.75rem 1.25rem;
+      border: none;
+      cursor: pointer;
+      transition: var(--transition-smooth);
+      text-decoration: none;
+    }
+
+    .btn-sm {
+      padding: 0.5rem 1rem;
+      font-size: 0.8rem;
+    }
+
+    .btn-mini {
+      padding: 0.3rem 0.5rem;
+      font-size: 0.7rem;
+      border-radius: var(--border-radius-sm);
+    }
+
+    .btn-primary {
+      background: var(--accent-gradient);
+      color: #fff;
+      box-shadow: 0 4px 15px var(--accent-cyan-glow);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-gradient-hover);
+      box-shadow: 0 6px 20px rgba(0, 242, 254, 0.5);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:disabled {
+      background: var(--bg-tertiary);
+      color: var(--text-muted);
+      box-shadow: none;
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+
+    .btn-secondary {
+      background: var(--bg-tertiary);
+      color: var(--text-main);
+      border: 1px solid var(--glass-border);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-secondary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-danger {
+      background: transparent;
+      color: var(--danger-color);
+      border: 1px solid rgba(255, 59, 105, 0.3);
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: var(--danger-color);
+      color: #fff;
+      box-shadow: 0 4px 15px var(--danger-glow);
+      transform: translateY(-1px);
+    }
+
+    .btn-danger:disabled {
+      border-color: var(--glass-border);
+      color: var(--text-muted);
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Form Settings Form */
+    .settings-form {
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .form-group label {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .input-with-actions {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .input-with-actions input {
+      width: 90px;
+    }
+
+    .input-with-actions button {
+      flex: 1;
+    }
+
+    /* Custom Checkbox */
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      cursor: pointer;
+      font-size: 0.9rem !important;
+      color: var(--text-main) !important;
+      user-select: none;
+      margin-top: 0.3rem;
+    }
+
+    .checkbox-label input {
+      display: none;
+    }
+
+    .custom-checkbox {
+      width: 18px;
+      height: 18px;
+      border: 1px solid var(--glass-border);
+      background: var(--bg-secondary);
+      border-radius: var(--border-radius-sm);
+      display: inline-block;
+      position: relative;
+      transition: var(--transition-fast);
+    }
+
+    .checkbox-label:hover .custom-checkbox {
+      border-color: var(--accent-cyan);
+    }
+
+    .checkbox-label input:checked + .custom-checkbox {
+      background: var(--accent-gradient);
+      border-color: transparent;
+    }
+
+    .checkbox-label input:checked + .custom-checkbox::after {
+      content: '\f00c';
+      font-family: 'Font Awesome 6 Free';
+      font-weight: 900;
+      font-size: 0.65rem;
+      color: #fff;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    /* Right Column: Queue Panel */
+    .queue-panel {
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 120px - 2.5rem);
+      min-height: 580px;
+    }
+
+    @media (max-width: 1024px) {
+      .queue-panel {
+        height: auto;
+        min-height: 500px;
+      }
+    }
+
+    .queue-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.4rem;
+    }
+
+    .badge {
+      background: var(--bg-tertiary);
+      color: var(--accent-cyan);
+      border: 1px solid rgba(0, 242, 254, 0.2);
+      padding: 0.25rem 0.75rem;
+      border-radius: 50px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    /* Queue List Container */
+    .queue-list-container {
+      flex: 1;
+      overflow-y: auto;
+      border: 1px solid var(--glass-border);
+      background: rgba(10, 8, 20, 0.3);
+      border-radius: var(--border-radius-md);
+      margin-bottom: 1.2rem;
+      padding: 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      min-height: 200px;
+    }
+
+    /* Empty State */
+    .empty-queue-message {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      text-align: center;
+      color: var(--text-muted);
+      padding: 2rem;
+    }
+
+    .empty-queue-message i {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      opacity: 0.3;
+    }
+
+    .empty-queue-message p {
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+
+    .empty-queue-message .subtext {
+      font-size: 0.8rem;
+      opacity: 0.7;
+      margin-top: 0.4rem;
+    }
+
+    /* Queue Card Items */
+    .queue-item {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      background: rgba(25, 20, 51, 0.35);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--border-radius-md);
+      padding: 0.6rem 0.8rem;
+      transition: var(--transition-smooth);
+    }
+
+    .queue-item:hover {
+      background: rgba(25, 20, 51, 0.6);
+      border-color: rgba(255, 255, 255, 0.15);
+      transform: translateY(-1px);
+    }
+
+    .reorder-btns {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .reorder-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.75rem;
+      padding: 0.1rem;
+      transition: var(--transition-fast);
+    }
+
+    .reorder-btn:hover {
+      color: var(--accent-cyan);
+    }
+
+    .reorder-btn:disabled {
+      opacity: 0.2;
+      cursor: not-allowed;
+    }
+
+    .queue-item-thumb {
+      width: 70px;
+      height: 48px;
+      border-radius: var(--border-radius-sm);
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .queue-item-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .queue-item-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .queue-item-name {
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .queue-item-meta {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 0.1rem;
+    }
+
+    .queue-item-duration {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .queue-item-duration label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .queue-item-duration input {
+      width: 60px;
+      padding: 0.35rem 0.5rem;
+      font-size: 0.8rem;
+      text-align: center;
+      border-radius: var(--border-radius-sm);
+    }
+
+    .queue-item-delete {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 1rem;
+      padding: 0.4rem;
+      border-radius: var(--border-radius-sm);
+      transition: var(--transition-fast);
+    }
+
+    .queue-item-delete:hover {
+      color: var(--danger-color);
+      background: rgba(255, 59, 105, 0.1);
+    }
+
+    /* Queue Footer & Actions */
+    .queue-footer {
+      border-top: 1px solid var(--glass-border);
+      padding-top: 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .stats-bar {
+      display: flex;
+      justify-content: flex-end;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .footer-buttons {
+      display: grid;
+      grid-template-columns: 120px 1fr;
+      gap: 1rem;
+    }
+
+    /* Fullscreen Slideshow Viewport */
+    #slideshow-viewport {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background-color: #000;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      transition: opacity 0.5s ease;
+    }
+
+    .slideshow-hidden {
+      opacity: 0;
+      pointer-events: none;
+      display: none !important;
+    }
+
+    .slide-container {
+      width: 100%;
+      height: 100%;
+      position: relative;
+    }
+
+    .slide {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+      opacity: 0;
+      transform: scale(1.02);
+      transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1), transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .slide.active {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .controls-overlay {
+      position: absolute;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 90%;
+      max-width: 700px;
+      background: rgba(10, 8, 20, 0.75);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: var(--border-radius-lg);
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6);
+      padding: 1.2rem 1.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      z-index: 10001;
+      transition: opacity 0.4s ease, visibility 0.4s ease, transform 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    .progress-bar-container {
+      width: 100%;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent-gradient);
+      border-radius: 20px;
+      box-shadow: 0 0 8px var(--accent-cyan);
+    }
+
+    .controls-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .info-group {
+      display: flex;
+      flex-direction: column;
+      min-width: 140px;
+    }
+
+    .slide-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 180px;
+    }
+
+    .slide-index {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 500;
+      margin-top: 0.1rem;
+    }
+
+    .btn-group {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .control-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: var(--transition-fast);
+    }
+
+    .control-btn:hover {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+      box-shadow: 0 0 10px rgba(0, 242, 254, 0.2);
+    }
+
+    .control-btn.play-btn {
+      width: 52px;
+      height: 52px;
+      background: var(--accent-gradient);
+      border: none;
+      font-size: 1.15rem;
+      box-shadow: 0 4px 15px var(--accent-cyan-glow);
+    }
+
+    .control-btn.play-btn:hover {
+      background: var(--accent-gradient-hover);
+      color: #fff;
+      transform: scale(1.05);
+      box-shadow: 0 6px 20px rgba(0, 242, 254, 0.4);
+    }
+
+    .control-btn.active {
+      color: var(--accent-cyan);
+      border-color: var(--accent-cyan);
+      background: rgba(0, 242, 254, 0.05);
+    }
+
+    .options-group {
+      display: flex;
+      gap: 0.6rem;
+    }
+
+    .control-btn.exit-btn {
+      background: rgba(255, 59, 105, 0.1);
+      border-color: rgba(255, 59, 105, 0.2);
+      color: var(--danger-color);
+    }
+
+    .control-btn.exit-btn:hover {
+      background: var(--danger-color);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 0 15px var(--danger-glow);
+    }
+
+    .controls-idle {
+      opacity: 0;
+      visibility: hidden;
+      transform: translate(-50%, 15px);
+      pointer-events: none;
+    }
+
+    #status-flash {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(10, 8, 20, 0.8);
+      border: 1px solid var(--glass-border);
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.2rem;
+      color: var(--accent-cyan);
+      box-shadow: var(--shadow-premium);
+      pointer-events: none;
+      z-index: 10002;
+      transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .status-flash-hidden {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.6) !important;
+    }
+  </style>
+</head>
+<body>
+  <!-- App Container -->
+  <div id="app" class="dashboard-layout">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="logo">
+        <span class="logo-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></span>
+        <h1>AuraFlow</h1>
+      </div>
+      <div class="subtitle">Presentador de Imágenes Dinámico</div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main class="dashboard-grid">
+      <!-- Left Column: Source Panel -->
+      <section class="control-panel">
+        <!-- Add Image Section -->
+        <div class="card glass">
+          <h2><i class="fa-solid fa-circle-plus"></i> Importar Imágenes</h2>
+          <p class="section-desc">Sube fotos locales, enlaces directos o enlaces de compartir de Google Drive.</p>
+          
+          <div class="import-actions">
+            <!-- File Upload Dropzone -->
+            <label for="file-upload" class="dropzone">
+              <i class="fa-solid fa-cloud-arrow-up"></i>
+              <span>Arrastra o selecciona archivos</span>
+              <input type="file" id="file-upload" multiple accept="image/*">
+            </label>
+
+            <!-- URL input -->
+            <div class="url-input-container">
+              <input type="url" id="url-input" placeholder="Enlace de imagen o compartir de Google Drive">
+              <button id="add-url-btn" class="btn btn-secondary">
+                <i class="fa-solid fa-plus"></i> Añadir enlace
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Presets Gallery -->
+        <div class="card glass">
+          <h2><i class="fa-solid fa-images"></i> Galería de Ajustes Preestablecidos</h2>
+          <p class="section-desc">Imágenes artísticas de alta definición listas para usar.</p>
+          <div class="presets-grid">
+            <!-- Usando URLs de Unsplash de alta resolución para que carguen en cualquier ordenador sin archivos locales -->
+            <div class="preset-item" data-src="https://images.unsplash.com/photo-1464802686167-b939a6910659?q=80&w=1920" data-name="Cosmic Nebula">
+              <img src="https://images.unsplash.com/photo-1464802686167-b939a6910659?q=80&w=180" alt="Cosmic Nebula" loading="lazy">
+              <div class="preset-overlay">
+                <span>Espacio</span>
+                <button class="btn btn-mini add-preset-btn"><i class="fa-solid fa-plus"></i></button>
+              </div>
+            </div>
+            <div class="preset-item" data-src="https://images.unsplash.com/photo-1448375240586-882707db888b?q=80&w=1920" data-name="Mystical Forest">
+              <img src="https://images.unsplash.com/photo-1448375240586-882707db888b?q=80&w=180" alt="Mystical Forest" loading="lazy">
+              <div class="preset-overlay">
+                <span>Bosque</span>
+                <button class="btn btn-mini add-preset-btn"><i class="fa-solid fa-plus"></i></button>
+              </div>
+            </div>
+            <div class="preset-item" data-src="https://images.unsplash.com/photo-1515621061946-eff1c2a352bd?q=80&w=1920" data-name="Cyberpunk City">
+              <img src="https://images.unsplash.com/photo-1515621061946-eff1c2a352bd?q=80&w=180" alt="Cyberpunk City" loading="lazy">
+              <div class="preset-overlay">
+                <span>Cyberpunk</span>
+                <button class="btn btn-mini add-preset-btn"><i class="fa-solid fa-plus"></i></button>
+              </div>
+            </div>
+            <div class="preset-item" data-src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=1920" data-name="Abstract Gradient">
+              <img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=180" alt="Abstract Gradient" loading="lazy">
+              <div class="preset-overlay">
+                <span>Abstracto</span>
+                <button class="btn btn-mini add-preset-btn"><i class="fa-solid fa-plus"></i></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Configuration -->
+        <div class="card glass">
+          <h2><i class="fa-solid fa-sliders"></i> Ajustes Globales</h2>
+          <div class="settings-form">
+            <div class="form-group">
+              <label for="global-duration">Duración predeterminada (segundos)</label>
+              <div class="input-with-actions">
+                <input type="number" id="global-duration" value="5" min="1" max="3600">
+                <button id="apply-all-duration-btn" class="btn btn-secondary btn-sm" title="Aplicar a todas las imágenes de la lista">
+                  Aplicar a todos
+                </button>
+              </div>
+            </div>
+            <div class="form-group row-group">
+              <label for="global-loop" class="checkbox-label">
+                <input type="checkbox" id="global-loop" checked>
+                <span class="custom-checkbox"></span>
+                Repetir en bucle de forma continua
+              </label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Queue & Actions -->
+      <section class="queue-panel card glass">
+        <div class="queue-header">
+          <h2><i class="fa-solid fa-list-ol"></i> Cola de Reproducción</h2>
+          <span id="queue-count" class="badge">0 imágenes</span>
+        </div>
+        <p class="section-desc">Ordena, elimina o personaliza la duración de cada imagen en la secuencia.</p>
+
+        <!-- Dynamic Queue List -->
+        <div id="queue-list" class="queue-list-container">
+          <div class="empty-queue-message">
+            <i class="fa-regular fa-image"></i>
+            <p>La cola está vacía.</p>
+            <p class="subtext">Sube tus archivos o añade presets de la izquierda para comenzar.</p>
+          </div>
+        </div>
+
+        <!-- Action Footer -->
+        <div class="queue-footer">
+          <div class="stats-bar">
+            <span id="total-time">Tiempo total: 0s</span>
+          </div>
+          <div class="footer-buttons">
+            <button id="clear-queue-btn" class="btn btn-danger" disabled>
+              <i class="fa-solid fa-trash-can"></i> Limpiar
+            </button>
+            <button id="start-slideshow-btn" class="btn btn-primary" disabled>
+              <i class="fa-solid fa-play"></i> Iniciar Presentación
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Fullscreen Slideshow Viewport -->
+  <div id="slideshow-viewport" class="slideshow-hidden">
+    <!-- Image Canvas Layer -->
+    <div class="slide-container" id="slide-container">
+      <div class="slide active" id="slide-1"></div>
+      <div class="slide" id="slide-2"></div>
+    </div>
+
+    <!-- Navigation & Overlay Controls -->
+    <div id="slideshow-controls" class="controls-overlay">
+      <div class="progress-bar-container">
+        <div id="playback-progress" class="progress-bar"></div>
+      </div>
+      
+      <div class="controls-bar">
+        <!-- Info Indicator -->
+        <div class="info-group">
+          <span id="indicator-title" class="slide-title">Imagen</span>
+          <span id="indicator-index" class="slide-index">0 / 0</span>
+        </div>
+
+        <!-- Navigation buttons -->
+        <div class="btn-group">
+          <button id="slide-prev-btn" class="control-btn" title="Anterior (←)"><i class="fa-solid fa-backward-step"></i></button>
+          <button id="slide-play-pause-btn" class="control-btn play-btn" title="Pausar / Reanudar (Espacio)"><i class="fa-solid fa-pause"></i></button>
+          <button id="slide-next-btn" class="control-btn" title="Siguiente (→)"><i class="fa-solid fa-forward-step"></i></button>
+        </div>
+
+        <!-- Options group -->
+        <div class="options-group">
+          <button id="slide-loop-btn" class="control-btn active" title="Bucle activado/desactivado"><i class="fa-solid fa-rotate"></i></button>
+          <button id="slide-exit-btn" class="control-btn exit-btn" title="Salir (Esc)"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Center screen indicator (Pause / Play status flashes) -->
+    <div id="status-flash" class="status-flash-hidden">
+      <i class="fa-solid fa-pause"></i>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * AuraFlow - Lógica de la Aplicación de Presentación (Incrustada)
+     */
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // --- Estado de la Aplicación ---
+      let queue = [];
+      let currentIdx = 0;
+      let isPlaying = false;
+      let loopEnabled = true;
+      
+      // Variables de Control de Tiempo
+      let slideTimer = null;
+      let progressInterval = null;
+      let slideStartTime = 0;
+      let pausedRemainingTime = 0;
+      let currentSlideDuration = 0; // en ms
+      let currentProgressPercent = 0;
+      
+      // Variables de Ocultación de Controles (Idle)
+      let idleTimer = null;
+      const IDLE_TIMEOUT = 3000;
+
+      // --- Elementos del DOM ---
+      const fileUpload = document.getElementById('file-upload');
+      const urlInput = document.getElementById('url-input');
+      const addUrlBtn = document.getElementById('add-url-btn');
+      const globalDurationInput = document.getElementById('global-duration');
+      const applyAllDurationBtn = document.getElementById('apply-all-duration-btn');
+      const globalLoopCheckbox = document.getElementById('global-loop');
+      const addPresetBtns = document.querySelectorAll('.add-preset-btn');
+      
+      const queueList = document.getElementById('queue-list');
+      const queueCount = document.getElementById('queue-count');
+      const totalTimeLabel = document.getElementById('total-time');
+      const clearQueueBtn = document.getElementById('clear-queue-btn');
+      const startSlideshowBtn = document.getElementById('start-slideshow-btn');
+
+      const viewport = document.getElementById('slideshow-viewport');
+      const slide1 = document.getElementById('slide-1');
+      const slide2 = document.getElementById('slide-2');
+      const slideshowControls = document.getElementById('slideshow-controls');
+      const playbackProgress = document.getElementById('playback-progress');
+      const indicatorTitle = document.getElementById('indicator-title');
+      const indicatorIndex = document.getElementById('indicator-index');
+      const statusFlash = document.getElementById('status-flash');
+      
+      const slidePrevBtn = document.getElementById('slide-prev-btn');
+      const slidePlayPauseBtn = document.getElementById('slide-play-pause-btn');
+      const slideNextBtn = document.getElementById('slide-next-btn');
+      const slideLoopBtn = document.getElementById('slide-loop-btn');
+      const slideExitBtn = document.getElementById('slide-exit-btn');
+
+      let activeSlideEl = slide1;
+
+      // --- 1. Inicialización ---
+      // Iniciar con las dos primeras imágenes de Unsplash
+      addPreset('https://images.unsplash.com/photo-1464802686167-b939a6910659?q=80&w=1920', 'Cosmic Nebula');
+      addPreset('https://images.unsplash.com/photo-1448375240586-882707db888b?q=80&w=1920', 'Mystical Forest');
+
+      // --- 2. Gestión de la Cola ---
+
+      function updateQueueUI() {
+        if (queue.length === 0) {
+          queueList.innerHTML = `
+            <div class="empty-queue-message">
+              <i class="fa-regular fa-image"></i>
+              <p>La cola está vacía.</p>
+              <p class="subtext">Sube tus archivos o añade presets de la izquierda para comenzar.</p>
+            </div>
+          `;
+          clearQueueBtn.disabled = true;
+          startSlideshowBtn.disabled = true;
+          queueCount.textContent = '0 imágenes';
+          totalTimeLabel.textContent = 'Tiempo total: 0s';
+          return;
+        }
+
+        clearQueueBtn.disabled = false;
+        startSlideshowBtn.disabled = false;
+        queueCount.textContent = `${queue.length} ${queue.length === 1 ? 'imagen' : 'imágenes'}`;
+
+        const totalSeconds = queue.reduce((sum, item) => sum + item.duration, 0);
+        totalTimeLabel.textContent = `Tiempo total: ${totalSeconds}s`;
+
+        queueList.innerHTML = '';
+        queue.forEach((item, index) => {
+          const itemEl = document.createElement('div');
+          itemEl.className = 'queue-item';
+          itemEl.dataset.id = item.id;
+
+          itemEl.innerHTML = `
+            <div class="reorder-btns">
+              <button class="reorder-btn move-up-btn" title="Subir" ${index === 0 ? 'disabled' : ''}>
+                <i class="fa-solid fa-chevron-up"></i>
+              </button>
+              <button class="reorder-btn move-down-btn" title="Bajar" ${index === queue.length - 1 ? 'disabled' : ''}>
+                <i class="fa-solid fa-chevron-down"></i>
+              </button>
+            </div>
+            <div class="queue-item-thumb">
+              <img src="${item.src}" alt="${item.name}">
+            </div>
+            <div class="queue-item-info">
+              <div class="queue-item-name" title="${item.name}">${item.name}</div>
+              <div class="queue-item-meta">Resolución original / Enlace</div>
+            </div>
+            <div class="queue-item-duration">
+              <label for="dur-${item.id}">Duración:</label>
+              <input type="number" id="dur-${item.id}" value="${item.duration}" min="1" max="3600" class="item-duration-input">
+              <span>seg</span>
+            </div>
+            <button class="queue-item-delete delete-btn" title="Eliminar de la cola">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          `;
+
+          const durationInput = itemEl.querySelector('.item-duration-input');
+          durationInput.addEventListener('change', (e) => {
+            let val = parseInt(e.target.value, 10);
+            if (isNaN(val) || val < 1) val = 1;
+            e.target.value = val;
+            item.duration = val;
+            updateStatsOnly();
+          });
+
+          const deleteBtn = itemEl.querySelector('.delete-btn');
+          deleteBtn.addEventListener('click', () => {
+            removeQueueItem(item.id);
+          });
+
+          const upBtn = itemEl.querySelector('.move-up-btn');
+          upBtn.addEventListener('click', () => {
+            moveItem(index, index - 1);
+          });
+
+          const downBtn = itemEl.querySelector('.move-down-btn');
+          downBtn.addEventListener('click', () => {
+            moveItem(index, index + 1);
+          });
+
+          queueList.appendChild(itemEl);
+        });
+      }
+
+      function updateStatsOnly() {
+        const totalSeconds = queue.reduce((sum, item) => sum + item.duration, 0);
+        totalTimeLabel.textContent = `Tiempo total: ${totalSeconds}s`;
+      }
+
+      function addPreset(src, name) {
+        const defaultDuration = parseInt(globalDurationInput.value, 10) || 5;
+        queue.push({
+          id: Date.now() + Math.random().toString(36).substr(2, 9),
+          src: src,
+          name: name,
+          duration: defaultDuration
+        });
+        updateQueueUI();
+      }
+
+      function removeQueueItem(id) {
+        queue = queue.filter(item => item.id !== id);
+        updateQueueUI();
+      }
+
+      function moveItem(fromIdx, toIdx) {
+        if (toIdx < 0 || toIdx >= queue.length) return;
+        const temp = queue[fromIdx];
+        queue[fromIdx] = queue[toIdx];
+        queue[toIdx] = temp;
+        updateQueueUI();
+      }
+
+      // --- 3. Escuchadores de Eventos ---
+
+      addPresetBtns.forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const presetItem = btn.closest('.preset-item');
+          const src = presetItem.dataset.src;
+          const name = presetItem.dataset.name;
+          addPreset(src, name);
+          
+          btn.innerHTML = '<i class="fa-solid fa-check"></i>';
+          btn.style.background = 'var(--accent-cyan)';
+          setTimeout(() => {
+            btn.innerHTML = '<i class="fa-solid fa-plus"></i>';
+            btn.style.background = '';
+          }, 1000);
+        });
+      });
+
+      fileUpload.addEventListener('change', (e) => {
+        const files = e.target.files;
+        if (files.length === 0) return;
+
+        const defaultDuration = parseInt(globalDurationInput.value, 10) || 5;
+
+        Array.from(files).forEach(file => {
+          const src = URL.createObjectURL(file);
+          queue.push({
+            id: Date.now() + Math.random().toString(36).substr(2, 9),
+            src: src,
+            name: file.name,
+            duration: defaultDuration
+          });
+        });
+
+        updateQueueUI();
+        fileUpload.value = '';
+      });
+
+      // Conversión de Google Drive
+      function transformGoogleDriveUrl(url) {
+        if (url.includes('drive.google.com')) {
+          let fileId = '';
+          const docMatch = url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+          if (docMatch && docMatch[1]) {
+            fileId = docMatch[1];
+          } else {
+            const idMatch = url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+            if (idMatch && idMatch[1]) {
+              fileId = idMatch[1];
+            }
+          }
+          if (fileId) {
+            return `https://drive.google.com/thumbnail?id=${fileId}&sz=w1920`;
+          }
+        }
+        return url;
+      }
+
+      addUrlBtn.addEventListener('click', () => {
+        const rawUrl = urlInput.value.trim();
+        if (!rawUrl) return;
+
+        const url = transformGoogleDriveUrl(rawUrl);
+
+        let name = 'Imagen remota';
+        if (rawUrl.includes('drive.google.com')) {
+          name = 'Imagen de Google Drive';
+        } else {
+          try {
+            const urlObj = new URL(url);
+            const pathParts = urlObj.pathname.split('/');
+            const lastPart = pathParts[pathParts.length - 1];
+            if (lastPart) name = decodeURIComponent(lastPart);
+          } catch (err) {
+            name = 'Imagen externa';
+          }
+        }
+
+        const defaultDuration = parseInt(globalDurationInput.value, 10) || 5;
+
+        queue.push({
+          id: Date.now() + Math.random().toString(36).substr(2, 9),
+          src: url,
+          name: name,
+          duration: defaultDuration
+        });
+
+        updateQueueUI();
+        urlInput.value = '';
+      });
+
+      applyAllDurationBtn.addEventListener('click', () => {
+        const globalVal = parseInt(globalDurationInput.value, 10);
+        if (isNaN(globalVal) || globalVal < 1) return;
+
+        queue.forEach(item => {
+          item.duration = globalVal;
+        });
+
+        updateQueueUI();
+        
+        applyAllDurationBtn.innerHTML = '<i class="fa-solid fa-check"></i> ¡Aplicado!';
+        setTimeout(() => {
+          applyAllDurationBtn.innerHTML = 'Aplicar a todos';
+        }, 1500);
+      });
+
+      clearQueueBtn.addEventListener('click', () => {
+        if (confirm('¿Estás seguro de que quieres vaciar la lista de imágenes?')) {
+          queue = [];
+          updateQueueUI();
+        }
+      });
+
+      // Arrastrar y soltar
+      const dropzone = document.querySelector('.dropzone');
+      
+      ['dragenter', 'dragover'].forEach(eventName => {
+        dropzone.addEventListener(eventName, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dropzone.style.borderColor = 'var(--accent-cyan)';
+          dropzone.style.background = 'rgba(0, 242, 254, 0.05)';
+        }, false);
+      });
+
+      ['dragleave', 'drop'].forEach(eventName => {
+        dropzone.addEventListener(eventName, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dropzone.style.borderColor = '';
+          dropzone.style.background = '';
+        }, false);
+      });
+
+      dropzone.addEventListener('drop', (e) => {
+        const dt = e.dataTransfer;
+        const files = dt.files;
+        if (files.length === 0) return;
+
+        const defaultDuration = parseInt(globalDurationInput.value, 10) || 5;
+
+        Array.from(files).forEach(file => {
+          if (file.type.startsWith('image/')) {
+            const src = URL.createObjectURL(file);
+            queue.push({
+              id: Date.now() + Math.random().toString(36).substr(2, 9),
+              src: src,
+              name: file.name,
+              duration: defaultDuration
+            });
+          }
+        });
+        updateQueueUI();
+      });
+
+      // --- 4. Motor de Presentación ---
+
+      startSlideshowBtn.addEventListener('click', () => {
+        if (queue.length === 0) return;
+
+        currentIdx = 0;
+        loopEnabled = globalLoopCheckbox.checked;
+        
+        if (loopEnabled) {
+          slideLoopBtn.classList.add('active');
+        } else {
+          slideLoopBtn.classList.remove('active');
+        }
+
+        viewport.classList.remove('slideshow-hidden');
+
+        if (viewport.requestFullscreen) {
+          viewport.requestFullscreen().catch(err => {
+            console.warn('Error al iniciar pantalla completa:', err);
+          });
+        }
+
+        isPlaying = true;
+        updatePlayPauseButtonUI();
+        
+        resetIdleTimer();
+        viewport.addEventListener('mousemove', resetIdleTimer);
+
+        loadSlide(currentIdx);
+      });
+
+      function loadSlide(index) {
+        if (index < 0 || index >= queue.length) return;
+
+        const item = queue[index];
+        currentSlideDuration = item.duration * 1000;
+        pausedRemainingTime = currentSlideDuration;
+        
+        currentProgressPercent = 0;
+        playbackProgress.style.width = '0%';
+
+        const nextSlideEl = activeSlideEl === slide1 ? slide2 : slide1;
+        
+        nextSlideEl.style.backgroundImage = `url('${item.src}')`;
+        
+        activeSlideEl.classList.remove('active');
+        nextSlideEl.classList.add('active');
+        activeSlideEl = nextSlideEl;
+
+        indicatorTitle.textContent = item.name;
+        indicatorIndex.textContent = `${index + 1} / ${queue.length}`;
+
+        slideStartTime = Date.now();
+        clearSlideTimers();
+
+        if (isPlaying) {
+          startPlaybackTimers(currentSlideDuration);
+        }
+      }
+
+      function startPlaybackTimers(durationMs) {
+        slideStartTime = Date.now();
+        
+        slideTimer = setTimeout(() => {
+          goToNextSlide();
+        }, durationMs);
+
+        const updateRate = 16;
+        const totalSteps = durationMs;
+        let elapsed = 0;
+
+        progressInterval = setInterval(() => {
+          if (isPlaying) {
+            elapsed = Date.now() - slideStartTime;
+            currentProgressPercent = (elapsed / totalSteps) * 100;
+            
+            if (currentProgressPercent >= 100) {
+              currentProgressPercent = 100;
+              clearInterval(progressInterval);
+            }
+            playbackProgress.style.width = `${currentProgressPercent}%`;
+          }
+        }, updateRate);
+      }
+
+      function clearSlideTimers() {
+        if (slideTimer) clearTimeout(slideTimer);
+        if (progressInterval) clearInterval(progressInterval);
+      }
+
+      function goToNextSlide() {
+        if (currentIdx < queue.length - 1) {
+          currentIdx++;
+          loadSlide(currentIdx);
+        } else {
+          if (loopEnabled) {
+            currentIdx = 0;
+            loadSlide(currentIdx);
+          } else {
+            exitSlideshow();
+          }
+        }
+      }
+
+      function goToPrevSlide() {
+        if (currentIdx > 0) {
+          currentIdx--;
+          loadSlide(currentIdx);
+        } else {
+          if (loopEnabled) {
+            currentIdx = queue.length - 1;
+            loadSlide(currentIdx);
+          }
+        }
+      }
+
+      function togglePlayPause() {
+        isPlaying = !isPlaying;
+        updatePlayPauseButtonUI();
+
+        if (isPlaying) {
+          slideStartTime = Date.now() - (currentSlideDuration - pausedRemainingTime);
+          startPlaybackTimers(pausedRemainingTime);
+          flashStatusIcon('fa-play');
+        } else {
+          clearSlideTimers();
+          const elapsed = Date.now() - slideStartTime;
+          pausedRemainingTime = Math.max(0, pausedRemainingTime - elapsed);
+          flashStatusIcon('fa-pause');
+        }
+      }
+
+      function updatePlayPauseButtonUI() {
+        if (isPlaying) {
+          slidePlayPauseBtn.innerHTML = '<i class="fa-solid fa-pause"></i>';
+          slidePlayPauseBtn.title = 'Pausar (Espacio)';
+        } else {
+          slidePlayPauseBtn.innerHTML = '<i class="fa-solid fa-play"></i>';
+          slidePlayPauseBtn.title = 'Reanudar (Espacio)';
+        }
+      }
+
+      function toggleLoop() {
+        loopEnabled = !loopEnabled;
+        if (loopEnabled) {
+          slideLoopBtn.classList.add('active');
+        } else {
+          slideLoopBtn.classList.remove('active');
+        }
+      }
+
+      function exitSlideshow() {
+        isPlaying = false;
+        clearSlideTimers();
+        viewport.removeEventListener('mousemove', resetIdleTimer);
+        if (idleTimer) clearTimeout(idleTimer);
+
+        slideshowControls.classList.remove('controls-idle');
+        viewport.style.cursor = 'default';
+        viewport.classList.add('slideshow-hidden');
+
+        if (document.fullscreenElement) {
+          document.exitFullscreen().catch(err => {
+            console.warn('Error al salir de pantalla completa:', err);
+          });
+        }
+      }
+
+      function flashStatusIcon(iconClass) {
+        statusFlash.innerHTML = `<i class="fa-solid ${iconClass}"></i>`;
+        statusFlash.classList.remove('status-flash-hidden');
+        void statusFlash.offsetWidth;
+        setTimeout(() => {
+          statusFlash.classList.add('status-flash-hidden');
+        }, 400);
+      }
+
+      // --- 5. Ocultación de Controles (Idle) ---
+      function resetIdleTimer() {
+        slideshowControls.classList.remove('controls-idle');
+        viewport.style.cursor = 'default';
+
+        if (idleTimer) clearTimeout(idleTimer);
+
+        if (isPlaying) {
+          idleTimer = setTimeout(() => {
+            slideshowControls.classList.add('controls-idle');
+            viewport.style.cursor = 'none';
+          }, IDLE_TIMEOUT);
+        }
+      }
+
+      // --- 6. Eventos de Teclado ---
+      document.addEventListener('keydown', (e) => {
+        if (viewport.classList.contains('slideshow-hidden')) return;
+
+        switch (e.key) {
+          case 'Escape':
+            exitSlideshow();
+            break;
+          case ' ':
+            e.preventDefault();
+            togglePlayPause();
+            break;
+          case 'ArrowRight':
+            e.preventDefault();
+            goToNextSlide();
+            break;
+          case 'ArrowLeft':
+            e.preventDefault();
+            goToPrevSlide();
+            break;
+          case 'l':
+          case 'L':
+            toggleLoop();
+            break;
+        }
+      });
+
+      document.addEventListener('fullscreenchange', () => {
+        if (!document.fullscreenElement && !viewport.classList.contains('slideshow-hidden')) {
+          exitSlideshow();
+        }
+      });
+
+      // --- 7. Eventos de Controles ---
+      slidePrevBtn.addEventListener('click', goToPrevSlide);
+      slidePlayPauseBtn.addEventListener('click', togglePlayPause);
+      slideNextBtn.addEventListener('click', goToNextSlide);
+      slideLoopBtn.addEventListener('click', toggleLoop);
+      slideExitBtn.addEventListener('click', exitSlideshow);
+    });
+  </script>
+</body>
+</html>
